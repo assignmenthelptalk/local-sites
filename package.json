@@ -1,0 +1,15 @@
+{
+  "name": "local-sites",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo for deployable local-targeted lead-gen/service Astro sites, built on a shared theme package.",
+  "scripts": {
+    "sync-content": "node scripts/sync-content.mjs",
+    "build": "pnpm -r --filter=./sites/* build",
+    "dev": "pnpm --filter hendersonwatersoftener dev"
+  },
+  "engines": {
+    "node": ">=18.17.1"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

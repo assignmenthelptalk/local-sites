@@ -1,0 +1,14 @@
+{
+  "name": "@local-sites/theme",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components/*": "./src/components/*",
+    "./layouts/*": "./src/layouts/*"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

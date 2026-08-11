@@ -1,0 +1,140 @@
+---
+export interface Review {
+  name: string;
+  location?: string;
+  rating: number; // 1-5
+  text: string;
+  date?: string; // ISO date, optional
+}
+
+export interface Props {
+  reviews: Review[];
+  title?: string;
+  aggregateRatingName?: string;
+}
+
+const { reviews, title = "What Our Customers Say", aggregateRatingName } = Astro.props;
+
+const average =
+  reviews.length > 0
+    ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10
+    : 0;
+
+function stars(rating: number) {
+  const full = Math.round(rating);
+  return "★".repeat(full) + "☆".repeat(5 - full);
+}
+---
+
+{reviews.length > 0 && (
+  <section class="reviews" itemscope itemtype="https://schema.org/Product">
+    {aggregateRatingName && <meta itemprop="name" content={aggregateRatingName} />}
+
+    <div
+      class="reviews__summary"
+      itemprop="aggregateRating"
+      itemscope
+      itemtype="https://schema.org/AggregateRating"
+    >
+      <h2 class="reviews__title">{title}</h2>
+      <p class="reviews__average">
+        <span aria-hidden="true">{stars(average)}</span>
+        <span itemprop="ratingValue">{average}</span> / 5
+        (<span itemprop="reviewCount">{reviews.length}</span> reviews)
+      </p>
+    </div>
+
+    <ul class="reviews__list">
+      {reviews.map((review) => (
+        <li class="reviews__item" itemprop="review" itemscope itemtype="https://schema.org/Review">
+          <div class="reviews__stars" aria-label={`${review.rating} out of 5 stars`}>
+            <span aria-hidden="true">{stars(review.rating)}</span>
+            <span
+              itemprop="reviewRating"
+              itemscope
+              itemtype="https://schema.org/Rating"
+              class="reviews__stars-visually-hidden"
+            >
+              <meta itemprop="ratingValue" content={String(review.rating)} />
+              <meta itemprop="bestRating" content="5" />
+            </span>
+          </div>
+
+          <p class="reviews__text" itemprop="reviewBody">{review.text}</p>
+
+          <p class="reviews__author">
+            <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+              <span itemprop="name">{review.name}</span>
+            </span>
+            {review.location && <span class="reviews__location"> — {review.location}</span>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .reviews {
+    padding: 3rem 1.5rem;
+  }
+
+  .reviews__summary {
+    max-width: 48rem;
+    margin: 0 auto 1.5rem;
+    text-align: center;
+  }
+
+  .reviews__title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .reviews__average {
+    margin: 0;
+    color: var(--theme-muted-fg, #475569);
+  }
+
+  .reviews__list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 48rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .reviews__item {
+    padding: 1.25rem;
+    border: 1px solid var(--theme-border, #e2e8f0);
+    border-radius: 0.5rem;
+  }
+
+  .reviews__stars {
+    color: var(--theme-star, #f59e0b);
+    margin-bottom: 0.5rem;
+  }
+
+  .reviews__stars-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .reviews__text {
+    margin: 0 0 0.75rem;
+  }
+
+  .reviews__author {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .reviews__location {
+    font-weight: 400;
+    color: var(--theme-muted-fg, #64748b);
+  }
+</style>

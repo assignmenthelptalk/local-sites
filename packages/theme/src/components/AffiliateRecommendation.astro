@@ -1,0 +1,115 @@
+---
+// COMPLIANCE: This component always renders an FTC affiliate-disclosure statement
+// immediately above the recommendation/link. There is intentionally no prop that
+// can hide, shorten, or reposition it — every render path includes it.
+export interface Props {
+  productName: string;
+  description: string;
+  affiliateLink: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  ctaLabel?: string;
+}
+
+const {
+  productName,
+  description,
+  affiliateLink,
+  imageUrl,
+  imageAlt,
+  ctaLabel = "View This Product",
+} = Astro.props;
+---
+
+<aside class="affiliate-rec" aria-label={`Affiliate product recommendation: ${productName}`}>
+  <p class="affiliate-rec__disclosure">
+    <strong>Disclosure:</strong> The link below is an affiliate link. If you make a purchase
+    through it, we may earn a commission at no additional cost to you. We only recommend
+    products we've evaluated as a genuine fit for the water issue being discussed.
+  </p>
+
+  <div class="affiliate-rec__body">
+    {imageUrl && <img class="affiliate-rec__image" src={imageUrl} alt={imageAlt ?? productName} loading="lazy" />}
+
+    <div class="affiliate-rec__content">
+      <h3 class="affiliate-rec__name">{productName}</h3>
+      <p class="affiliate-rec__description">{description}</p>
+      <a
+        class="affiliate-rec__link"
+        href={affiliateLink}
+        rel="sponsored noopener noreferrer"
+        target="_blank"
+      >
+        {ctaLabel}
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .affiliate-rec {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--theme-border, #cbd5e1);
+    border-radius: 0.5rem;
+    background-color: var(--theme-affiliate-bg, #fffbeb);
+  }
+
+  .affiliate-rec__disclosure {
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--theme-border, #cbd5e1);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--theme-muted-fg, #57534e);
+  }
+
+  .affiliate-rec__body {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .affiliate-rec__image {
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .affiliate-rec__content {
+    flex: 1;
+  }
+
+  .affiliate-rec__name {
+    margin: 0 0 0.375rem;
+    font-size: 1.0625rem;
+  }
+
+  .affiliate-rec__description {
+    margin: 0 0 0.75rem;
+    color: var(--theme-fg, #292524);
+  }
+
+  .affiliate-rec__link {
+    display: inline-block;
+    padding: 0.5rem 1.125rem;
+    border-radius: 0.375rem;
+    background-color: var(--theme-fg, #0f172a);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .affiliate-rec__link:hover,
+  .affiliate-rec__link:focus-visible {
+    filter: brightness(1.15);
+  }
+
+  @media (max-width: 28rem) {
+    .affiliate-rec__body {
+      flex-direction: column;
+    }
+  }
+</style>

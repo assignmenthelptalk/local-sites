@@ -1,0 +1,145 @@
+---
+export interface Props {
+  /** Where the form submits. No backend is built in this package — pass a real endpoint from the site. */
+  submitEndpoint: string;
+  title?: string;
+  description?: string;
+  submitLabel?: string;
+  method?: "GET" | "POST";
+  /** Set true to mark all fields required except the optional problem-description textarea. */
+  requireContactFields?: boolean;
+}
+
+const {
+  submitEndpoint,
+  title = "Request Your Free Water Assessment",
+  description = "Tell us about your home's water and we'll follow up to schedule your free assessment. No obligation, no cost.",
+  submitLabel = "Request My Free Assessment",
+  method = "POST",
+  requireContactFields = true,
+} = Astro.props;
+
+const waterSourceOptions = [
+  { value: "municipal", label: "Municipal / City Water" },
+  { value: "well", label: "Private Well" },
+  { value: "unsure", label: "Not Sure" },
+];
+---
+
+<section class="quote-form" aria-labelledby="quote-form-heading">
+  <div class="quote-form__inner">
+    <h2 id="quote-form-heading" class="quote-form__title">{title}</h2>
+    {description && <p class="quote-form__description">{description}</p>}
+
+    <form class="quote-form__form" action={submitEndpoint} method={method}>
+      <div class="quote-form__field">
+        <label for="qf-name">Full Name</label>
+        <input id="qf-name" name="name" type="text" autocomplete="name" required={requireContactFields} />
+      </div>
+
+      <div class="quote-form__field">
+        <label for="qf-phone">Phone Number</label>
+        <input id="qf-phone" name="phone" type="tel" autocomplete="tel" required={requireContactFields} />
+      </div>
+
+      <div class="quote-form__field">
+        <label for="qf-address">Service Address</label>
+        <input id="qf-address" name="address" type="text" autocomplete="street-address" required={requireContactFields} />
+      </div>
+
+      <div class="quote-form__field">
+        <label for="qf-water-source">Water Source</label>
+        <select id="qf-water-source" name="water_source" required={requireContactFields}>
+          <option value="" disabled selected>Select one</option>
+          {waterSourceOptions.map((opt) => (
+            <option value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="quote-form__field quote-form__field--full">
+        <label for="qf-problem">Main Problem / What You're Noticing</label>
+        <textarea id="qf-problem" name="main_problem" rows="3"></textarea>
+      </div>
+
+      <button type="submit" class="quote-form__submit">{submitLabel}</button>
+    </form>
+  </div>
+</section>
+
+<style>
+  .quote-form {
+    padding: 3rem 1.5rem;
+    background-color: var(--theme-form-bg, #f8fafc);
+  }
+
+  .quote-form__inner {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .quote-form__title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .quote-form__description {
+    margin: 0 0 1.5rem;
+    color: var(--theme-muted-fg, #475569);
+  }
+
+  .quote-form__form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .quote-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .quote-form__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .quote-form__field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--theme-fg, #0f172a);
+  }
+
+  .quote-form__field input,
+  .quote-form__field select,
+  .quote-form__field textarea {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--theme-border, #cbd5e1);
+    border-radius: 0.375rem;
+    font: inherit;
+  }
+
+  .quote-form__submit {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    border-radius: 0.375rem;
+    background-color: var(--theme-cta-bg, #ffb703);
+    color: var(--theme-cta-fg, #0f172a);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .quote-form__submit:hover,
+  .quote-form__submit:focus-visible {
+    filter: brightness(1.05);
+  }
+
+  @media (max-width: 32rem) {
+    .quote-form__form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

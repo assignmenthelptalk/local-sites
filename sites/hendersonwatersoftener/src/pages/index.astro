@@ -1,0 +1,66 @@
+---
+import { getEntry, render } from "astro:content";
+import { BaseLayout, Hero, QuoteForm, Header, Footer } from "@local-sites/theme";
+import { business } from "../lib/business";
+import { getNavLinks } from "../lib/nav";
+
+const entry = await getEntry("pages", "homepage");
+
+if (!entry) {
+  throw new Error(
+    "Missing 'homepage' entry in the 'pages' content collection. Add src/content/pages/homepage.md " +
+      "(slug: \"\") or run the content-sync script.",
+  );
+}
+
+const { Content } = await render(entry);
+const { primaryLinks, guideLinks } = await getNavLinks();
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description ?? entry.data.title}
+  canonicalUrl={new URL(Astro.url.pathname, Astro.site).toString()}
+  business={business}
+>
+  <Header
+    slot="header"
+    businessName={business.businessName}
+    navLinks={primaryLinks}
+    telephone={business.telephone}
+    ctaText="Free Water Assessment"
+    ctaHref="/free-water-assessment/"
+  />
+
+  <Hero
+    headline={entry.data.title}
+    subheading="Local water treatment service for Henderson, NV homeowners."
+    ctaText="Request Your Free Water Assessment"
+    ctaHref="#quote-form"
+  />
+
+  <article class="page-content">
+    <Content />
+  </article>
+
+  <div id="quote-form">
+    <QuoteForm submitEndpoint="[FORM ENDPOINT PLACEHOLDER]" />
+  </div>
+
+  <Footer
+    slot="footer"
+    businessName={business.businessName}
+    telephone={business.telephone}
+    areaServed={business.areaServed}
+    primaryLinks={primaryLinks}
+    guideLinks={guideLinks}
+  />
+</BaseLayout>
+
+<style>
+  .page-content {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+</style>

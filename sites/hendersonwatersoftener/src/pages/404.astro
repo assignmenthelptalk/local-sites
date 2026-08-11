@@ -1,0 +1,51 @@
+---
+import { BaseLayout, Header, Footer } from "@local-sites/theme";
+import { business } from "../lib/business";
+import { getNavLinks } from "../lib/nav";
+
+const { primaryLinks, guideLinks } = await getNavLinks();
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you're looking for doesn't exist."
+  business={business}
+>
+  <Header
+    slot="header"
+    businessName={business.businessName}
+    navLinks={primaryLinks}
+    telephone={business.telephone}
+    ctaText="Free Water Assessment"
+    ctaHref="/free-water-assessment/"
+  />
+
+  <article class="not-found">
+    <h1>404 — Page Not Found</h1>
+    <p>The page you're looking for doesn't exist or may have moved.</p>
+    <a href="/">Back to the homepage</a>
+  </article>
+
+  <Footer
+    slot="footer"
+    businessName={business.businessName}
+    telephone={business.telephone}
+    areaServed={business.areaServed}
+    primaryLinks={primaryLinks}
+    guideLinks={guideLinks}
+  />
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+    text-align: center;
+  }
+
+  .not-found a {
+    color: var(--theme-link, #0f4c5c);
+    font-weight: 600;
+  }
+</style>

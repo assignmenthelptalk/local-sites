@@ -1,0 +1,78 @@
+---
+export interface PostalAddress {
+  streetAddress?: string;
+  addressLocality: string;
+  addressRegion: string;
+  postalCode?: string;
+  addressCountry?: string;
+}
+
+export interface OpeningHours {
+  dayOfWeek: string | string[];
+  opens: string; // "08:00"
+  closes: string; // "18:00"
+}
+
+export interface Props {
+  businessName: string;
+  url: string;
+  telephone?: string;
+  address?: PostalAddress;
+  areaServed?: string[];
+  openingHours?: OpeningHours[];
+  description?: string;
+  image?: string;
+  priceRange?: string;
+  /** e.g. "LocalBusiness", "HomeAndConstructionBusiness". Defaults to LocalBusiness. */
+  businessType?: string;
+}
+
+const {
+  businessName,
+  url,
+  telephone,
+  address,
+  areaServed,
+  openingHours,
+  description,
+  image,
+  priceRange,
+  businessType = "LocalBusiness",
+} = Astro.props;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": businessType,
+  name: businessName,
+  url,
+  ...(telephone && { telephone }),
+  ...(description && { description }),
+  ...(image && { image }),
+  ...(priceRange && { priceRange }),
+  ...(address && {
+    address: {
+      "@type": "PostalAddress",
+      ...(address.streetAddress && { streetAddress: address.streetAddress }),
+      addressLocality: address.addressLocality,
+      addressRegion: address.addressRegion,
+      ...(address.postalCode && { postalCode: address.postalCode }),
+      addressCountry: address.addressCountry ?? "US",
+    },
+  }),
+  ...(areaServed &&
+    areaServed.length > 0 && {
+      areaServed: areaServed.map((area) => ({ "@type": "City", name: area })),
+    }),
+  ...(openingHours &&
+    openingHours.length > 0 && {
+      openingHoursSpecification: openingHours.map((slot) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: slot.dayOfWeek,
+        opens: slot.opens,
+        closes: slot.closes,
+      })),
+    }),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
